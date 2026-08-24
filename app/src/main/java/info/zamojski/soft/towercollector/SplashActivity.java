@@ -4,10 +4,9 @@
 
 package info.zamojski.soft.towercollector;
 
-import me.tianshili.annotationlib.DataAccess;
-import me.tianshili.annotationlib.DataType;
-
-import static info.zamojski.soft.towercollector.PrivacyAccessIds.StartupIntent_AppInteract;
+import org.checkerframework.checker.PNL.qual.Label;
+import org.checkerframework.checker.PNL.qual.Sink;
+import org.checkerframework.checker.PNL.qual.Source;
 
 import info.zamojski.soft.towercollector.analytics.IntentSource;
 import info.zamojski.soft.towercollector.broadcast.ExternalBroadcastReceiver;
@@ -32,6 +31,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import org.acra.ACRA;
+import org.acra.ErrorReporter;
 
 public class SplashActivity extends Activity {
 
@@ -63,9 +63,6 @@ public class SplashActivity extends Activity {
     }
 
     @Override
-    @DataAccess(
-            id = StartupIntent_AppInteract,
-            dataType = {DataType.AppActivity_AppInteractions})
     protected void onStart() {
         super.onStart();
         Timber.d("onStart(): Starting splash screen");
@@ -76,7 +73,11 @@ public class SplashActivity extends Activity {
                 IntentSource actionSource = getActionSourceOrDefault(startupIntent, IntentSource.Shortcut);
                 switch (action) {
                     case COLLECTOR_TOGGLE_ACTION:
-                        ACRA.getErrorReporter().putCustomData("STARTUP_INTENT", startupIntent.toString());
+                        // The startup intent is the app-interaction access TowerCollector already declares as
+                        // StartupIntent_AppInteract and transmits through handleSilentException's report.
+                        @Label(sources = {Source.App_interactions}, sinks = {Sink.Ephemerally_processed, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Security_and_compliance, Sink.Shared_Analytics})
+                        ErrorReporter reporter = ACRA.getErrorReporter();
+                        reporter.putCustomData("STARTUP_INTENT", startupIntent.toString());
                         toggleCollectorAsync(actionSource);
                         return;
                     case UPLOADER_TOGGLE_ACTION:

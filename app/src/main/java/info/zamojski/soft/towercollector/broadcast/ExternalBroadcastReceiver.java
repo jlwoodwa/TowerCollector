@@ -4,10 +4,9 @@
 
 package info.zamojski.soft.towercollector.broadcast;
 
-import me.tianshili.annotationlib.DataAccess;
-import me.tianshili.annotationlib.DataType;
-
-import static info.zamojski.soft.towercollector.PrivacyAccessIds.StartupIntent_AppInteract;
+import org.checkerframework.checker.PNL.qual.Label;
+import org.checkerframework.checker.PNL.qual.Sink;
+import org.checkerframework.checker.PNL.qual.Source;
 
 import android.Manifest;
 import android.content.BroadcastReceiver;
@@ -22,6 +21,7 @@ import androidx.work.WorkManager;
 import androidx.work.WorkRequest;
 
 import org.acra.ACRA;
+import org.acra.ErrorReporter;
 import org.greenrobot.eventbus.EventBus;
 
 import java.util.List;
@@ -86,23 +86,17 @@ public class ExternalBroadcastReceiver extends BroadcastReceiver {
         startCollectorServiceInternal(context, source, true);
     }
 
-    // The @DataAccess sits on `source`, not on the method: the datum accessed here is the
-    // startup intent's IntentSource. A method-level @DataAccess is copied by the converter onto
-    // EVERY parameter (MatchaLabelConversion/Parser.java:344-352), which stamped
-    // App_interactions onto the `Context` handle -- and `context` is this app's universal
-    // argument, so the label reached GpsUtils/PermissionUtils/MeasurementsDatabase through
-    // WPI's parameter join and became App_interactions on every measurement read.
-    private void startCollectorServiceInternal(Context context,
-            @DataAccess(
-                    id = StartupIntent_AppInteract,
-                    dataType = {DataType.AppActivity_AppInteractions})
-            IntentSource source, boolean isBackground) {
+    private void startCollectorServiceInternal(Context context, IntentSource source, boolean isBackground) {
         if (!canStartBackgroundService(context)) {
             return;
         }
-        ACRA.getErrorReporter().putCustomData("STARTUP_INTENT", source.toString());
-        ACRA.getErrorReporter().putCustomData("STARTUP_INTENT_IS_BACKGROUND", String.valueOf(isBackground));
-        ACRA.getErrorReporter().putCustomData("STARTUP_INTENT_HAS_PERMISSION", String.valueOf((isBackground ? hasAllCollectorBackgroundPermissions(context) : hasAllCollectorForegroundPermissions(context))));
+        // All three values record how the collector was started -- the StartupIntent_AppInteract
+        // access -- for inclusion in the crash report.
+        @Label(sources = {Source.App_interactions}, sinks = {Sink.Ephemerally_processed, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Security_and_compliance, Sink.Shared_Analytics})
+        ErrorReporter reporter = ACRA.getErrorReporter();
+        reporter.putCustomData("STARTUP_INTENT", source.toString());
+        reporter.putCustomData("STARTUP_INTENT_IS_BACKGROUND", String.valueOf(isBackground));
+        reporter.putCustomData("STARTUP_INTENT_HAS_PERMISSION", String.valueOf((isBackground ? hasAllCollectorBackgroundPermissions(context) : hasAllCollectorForegroundPermissions(context))));
         if (!(isBackground ? hasAllCollectorBackgroundPermissions(context) : hasAllCollectorForegroundPermissions(context))) {
             showCollectorPermissionsDenied(context);
             return;

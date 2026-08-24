@@ -9,9 +9,11 @@ import static info.zamojski.soft.towercollector.PrivacyAccessIds.CollectorServic
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.CollectorService_registerApi_ApproxLoc;
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.CollectorService_telephonyTriple;
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.CollectorService_Diag;
-import static info.zamojski.soft.towercollector.PrivacyAccessIds.DatabaseOperations_DbString_Diag;
+import static info.zamojski.soft.towercollector.PrivacyAccessIds.ExportAction_AppInteract;
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.HelpDialogBox_AppInteract;
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.MainActivity_onClick_AppInteract;
+import static info.zamojski.soft.towercollector.PrivacyAccessIds.MobileUtils_Api17Probe_ApproxLoc;
+import static info.zamojski.soft.towercollector.PrivacyAccessIds.MobileUtils_NetMonsterProbe_ApproxLoc;
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.MyApplication_SilentException_CrashLogs;
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.StartupIntent_AppInteract;
 
@@ -24,6 +26,7 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import org.acra.ACRA;
+import org.acra.ErrorReporter;
 import org.acra.ACRAConstants;
 import org.acra.ReportField;
 import org.acra.config.CoreConfigurationBuilder;
@@ -77,7 +80,10 @@ import me.tianshili.annotationlib.sharingAttribute.OnlyTransferringAnonymousData
 import me.tianshili.annotationlib.sharingAttribute.SharedFor;
 import me.tianshili.annotationlib.sharingAttribute.SharedWithThirdParty;
 import timber.log.Timber;
-import org.checkerframework.checker.PNL.Begin;
+import org.checkerframework.checker.PNL.EffectsBound;
+import org.checkerframework.checker.PNL.qual.Label;
+import org.checkerframework.checker.PNL.qual.Sink;
+import org.checkerframework.checker.PNL.qual.Source;
 
 public class MyApplication extends Application {
 
@@ -130,15 +136,21 @@ public class MyApplication extends Application {
                 // strange but it happens that app is tested on devices with lower SDK - don't send ACRA reports
                 // also ignore errors caused by system failures
                 if (isSdkVersionSupported() && !hasSystemDied(ex) && !isAndroid10TelephonyManagerLambdaBug(ex) && !hasFileSystemInBadStage(ex)) {
+                    // ACRA.getErrorReporter() is a chained receiver with nowhere to write the
+                    // instantiation, so the handle is bound to a local. What goes through it here is the
+                    // corrupted-database dump and the app's own
+                    // permission list, i.e. app diagnostics, bound for the crash report.
+                    @Label(sources = {Source.Diagnostics}, sinks = {Sink.Ephemerally_processed, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Security_and_compliance, Sink.Shared_Analytics})
+                    ErrorReporter reporter = ACRA.getErrorReporter();
                     if (isDatabaseCorrupted(ex)) {
                         String dbString = DatabaseOperations.getDatabaseBaseString(getApplication());
-                        ACRA.getErrorReporter().putCustomData("DB", dbString);
+                        reporter.putCustomData("DB", dbString);
                         if (!MeasurementsDatabase.getInstance(getApplication()).hasValidSchema()) {
                             MeasurementsDatabase.deleteDatabase(getApplication());
                         }
                     }
                     // include list of permissions at the moment of crash
-                    ACRA.getErrorReporter().putCustomData("CRASH_PERMISSIONS", PermissionUtils.getAppPermissions());
+                    reporter.putCustomData("CRASH_PERMISSIONS", PermissionUtils.getAppPermissions());
                     defaultHandler.uncaughtException(thread, ex);
                 }
             }
@@ -303,9 +315,13 @@ public class MyApplication extends Application {
                         .build()
                 )
         );
-        ACRA.getErrorReporter().putCustomData("APP_MARKET_NAME", BuildConfig.MARKET_NAME);
+        // Startup metadata only: a build constant and the app's own manifest permissions.
+        // Neither is user data, so no source -- only the crash-report sinks it may reach.
+        @Label(sources = {}, sinks = {Sink.Ephemerally_processed, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Security_and_compliance, Sink.Shared_Analytics})
+        ErrorReporter reporter = ACRA.getErrorReporter();
+        reporter.putCustomData("APP_MARKET_NAME", BuildConfig.MARKET_NAME);
         // include list of permissions at startup
-        ACRA.getErrorReporter().putCustomData("STARTUP_PERMISSIONS", PermissionUtils.getAppPermissions());
+        reporter.putCustomData("STARTUP_PERMISSIONS", PermissionUtils.getAppPermissions());
     }
 
     private ReportField[] getCustomAcraReportFields() {
@@ -320,8 +336,9 @@ public class MyApplication extends Application {
     @DataTransmission(
             accessId = {MainActivity_onClick_AppInteract, HelpDialogBox_AppInteract, CollectorService_Diag,
                        CollectorService_registerApi_ApproxLoc, CollectorService_NetMonsterListener_ApproxLoc,
-                       CollectorService_LocationListener_PreciseLoc, CollectorService_telephonyTriple},
-            collectionAttribute = {TransmittedOffDevice.True, CollectedFor.Analytics, OptionalCollection.True, NotStoredInBackend.False, EncryptionInTransit.False, UserRequestDelete.False, UserToUserEncryption.False},
+                       CollectorService_LocationListener_PreciseLoc, CollectorService_telephonyTriple,
+                       ExportAction_AppInteract}, // implicit flow only
+            collectionAttribute = {TransmittedOffDevice.True, CollectedFor.Analytics, OptionalCollection.False, NotStoredInBackend.False, EncryptionInTransit.False, UserRequestDelete.False, UserToUserEncryption.False},
             sharingAttribute = {SharedWithThirdParty.True, SharedFor.Analytics, OnlySharedWithServiceProviders.True, OnlySharedForLegalPurposes.False, OnlyInitiatedByUser.False, OnlyAfterGettingUserConsent.False, OnlyTransferringAnonymousData.False})
     public static IAnalyticsReportingService getAnalytics() {
         return analyticsService;
@@ -360,7 +377,10 @@ public class MyApplication extends Application {
     }
 
     @DataTransmission(
-            accessId = {DatabaseOperations_DbString_Diag, StartupIntent_AppInteract, MyApplication_SilentException_CrashLogs},
+            accessId = {StartupIntent_AppInteract, MyApplication_SilentException_CrashLogs,
+                       CollectorService_registerApi_ApproxLoc, CollectorService_NetMonsterListener_ApproxLoc,
+                       CollectorService_LocationListener_PreciseLoc, CollectorService_telephonyTriple,
+                       MobileUtils_Api17Probe_ApproxLoc, MobileUtils_NetMonsterProbe_ApproxLoc}, // implicit flow only
             collectionAttribute = {TransmittedOffDevice.True, CollectedFor.AppFunctionality, CollectedFor.FraudPreventionAndSecurityAndCompliance, OptionalCollection.False, NotStoredInBackend.False, EncryptionInTransit.False, UserRequestDelete.False, UserToUserEncryption.False},
             sharingAttribute = {SharedWithThirdParty.True, SharedFor.Analytics, OnlySharedWithServiceProviders.True, OnlySharedForLegalPurposes.False, OnlyInitiatedByUser.False, OnlyAfterGettingUserConsent.False, OnlyTransferringAnonymousData.False})
     public synchronized static void handleSilentException(
@@ -371,9 +391,14 @@ public class MyApplication extends Application {
         String throwableHash = HashUtils.toSha1(throwable.toString());
         if (!handledSilentExceptionHashes.contains(throwableHash)) {
             handledSilentExceptionHashes.add(throwableHash);
+            // The reports this handle sends are exactly what handleSilentException's own
+            // DataTransmission spec above declares: the crash log plus whatever measurement and
+            // diagnostic state reached the failing context.
+            @Label(sources = {Source.Approximate_location, Source.Precise_location, Source.Diagnostics, Source.Crash_logs}, sinks = {Sink.Ephemerally_processed, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Security_and_compliance, Sink.Shared_Analytics})
+            ErrorReporter reporter = ACRA.getErrorReporter();
             // include list of permissions at the moment of crash
-            ACRA.getErrorReporter().putCustomData("CRASH_PERMISSIONS", PermissionUtils.getAppPermissions());
-            ACRA.getErrorReporter().handleSilentException(throwable);
+            reporter.putCustomData("CRASH_PERMISSIONS", PermissionUtils.getAppPermissions());
+            reporter.handleSilentException(throwable);
         }
     }
 }

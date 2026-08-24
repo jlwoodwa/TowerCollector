@@ -4,6 +4,10 @@
 
 package info.zamojski.soft.towercollector.files.generators.wrappers;
 
+import org.checkerframework.checker.PNL.qual.Label;
+import org.checkerframework.checker.PNL.qual.Sink;
+import org.checkerframework.checker.PNL.qual.Source;
+
 import android.net.Uri;
 
 import java.io.BufferedWriter;
@@ -61,7 +65,11 @@ public class CsvTextGeneratorWrapper extends TextGeneratorWrapperBase {
         FileWriter fileWriter = new FileWriter() {
             @Override
             protected void writeFileInternal(OutputStream outputStream) throws Exception {
-                try (BufferedWriter bufferedWriter = new BufferedWriter(new OutputStreamWriter(outputStream))) {
+                // Export egress. The bytes written are the measurement records: cell identity
+                // (Approximate_location) and GPS fix (Precise_location), and they may go only to the
+                // sinks TowerCollector's own transmission specs name for that data.
+                try (@Label(sources = {Source.Approximate_location, Source.Precise_location}, sinks = {Sink.Ephemerally_processed, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Analytics, Sink.Collected_Security_and_compliance, Sink.Shared_App_functionality, Sink.Shared_Analytics})
+                     BufferedWriter bufferedWriter = new BufferedWriter(new OutputStreamWriter(outputStream))) {
                     // write header
                     bufferedWriter.write(formatter.formatHeader());
                     // get locations in loop

@@ -4,6 +4,10 @@
 
 package info.zamojski.soft.towercollector.collector.converters;
 
+import me.tianshili.annotationlib.DataAccess;
+import me.tianshili.annotationlib.DataType;
+import static info.zamojski.soft.towercollector.PrivacyAccessIds.CollectorService_registerApi_ApproxLoc;
+
 import info.zamojski.soft.towercollector.enums.NetworkGroup;
 import info.zamojski.soft.towercollector.model.Cell;
 import info.zamojski.soft.towercollector.utils.NetworkTypeUtils;
@@ -18,6 +22,9 @@ public class CellLocationConverter {
     public Cell convert(CellLocation cellLocation, int mcc, int mnc, NetworkGroup networkType) {
         Cell cell = new Cell();
         if (cellLocation instanceof GsmCellLocation) {
+            @DataAccess(
+                    id = CollectorService_registerApi_ApproxLoc,
+                    dataType = {DataType.Location_ApproximateLocation})
             GsmCellLocation gsmCellLocation = (GsmCellLocation) cellLocation;
             if (gsmCellLocation.getCid() <= 65535 && gsmCellLocation.getPsc() == NeighboringCellInfo.UNKNOWN_CID) {
                 cell.setGsmCellLocation(mcc, mnc, gsmCellLocation.getLac(), gsmCellLocation.getCid(), NetworkGroup.Gsm);
@@ -35,6 +42,9 @@ public class CellLocationConverter {
                 cell.setGsmCellLocation(mcc, mnc, gsmCellLocation.getLac(), gsmCellLocation.getCid(), psc, networkType);
             }
         } else if (cellLocation instanceof CdmaCellLocation) {
+            @DataAccess(
+                    id = CollectorService_registerApi_ApproxLoc,
+                    dataType = {DataType.Location_ApproximateLocation})
             CdmaCellLocation cdmaCellLocation = (CdmaCellLocation) cellLocation;
             cell.setCdmaCellLocation(cdmaCellLocation.getSystemId(), cdmaCellLocation.getNetworkId(), cdmaCellLocation.getBaseStationId());
         } else {

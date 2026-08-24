@@ -335,6 +335,9 @@ public class CollectorService extends Service {
                 locationManager.removeUpdates(locationListener);
         }
         for (TelephonyTriple telephonyTriple : telephonyTriples) {
+            @DataAccess(
+                    id = CollectorService_registerApi_ApproxLoc,
+                    dataType = {DataType.Location_ApproximateLocation})
             TelephonyManager telephonyManager = telephonyTriple.getTelephonyManager();
             PhoneStateListener phoneStateListener = telephonyTriple.getPhoneStateListener();
             if (telephonyManager != null && phoneStateListener != null)
@@ -411,6 +414,9 @@ public class CollectorService extends Service {
         getMeasurementParserHandler().post(measurementParser);
         int telephonyManagerIndex = 0;
         for (TelephonyTriple telephonyTriple : telephonyTriples) {
+            @DataAccess(
+                    id = CollectorService_registerApi_ApproxLoc,
+                    dataType = {DataType.Location_ApproximateLocation})
             TelephonyManager telephonyManager = telephonyTriple.getTelephonyManager();
             // callback is registered for all sim cards but it's hard to union 2 data sets reported at different time to process them as one, so calling getAllCellInfo to get at least partially refreshed data in a single call
             final int finalTelephonyManagerIndex = telephonyManagerIndex;
@@ -483,9 +489,15 @@ public class CollectorService extends Service {
             @Override
             public void run() {
                 try {
+                    @DataAccess(
+                            id = CollectorService_registerApi_ApproxLoc,
+                            dataType = {DataType.Location_ApproximateLocation})
                     List<CellInfo> cellInfo;
                     if (MobileUtils.isApi29Limited()) {
                         for (TelephonyTriple telephonyTriple : telephonyTriples) {
+                            @DataAccess(
+                                    id = CollectorService_registerApi_ApproxLoc,
+                                    dataType = {DataType.Location_ApproximateLocation})
                             TelephonyManager telephonyManager = telephonyTriple.getTelephonyManager();
                             TelephonyManager.CellInfoCallback cellInfoUpdateRequestCallback = (TelephonyManager.CellInfoCallback) telephonyTriple.getCellInfoUpdateRequestCallback();
                             // value is cached and update needs to be requested
@@ -515,6 +527,9 @@ public class CollectorService extends Service {
         measurementParser = new MeasurementParserFactory().CreateApi1Parser(transportMode.getAccuracy(), collectNeighboringCells);
         getMeasurementParserHandler().post(measurementParser);
         TelephonyTriple telephonyTriple = telephonyTriples.get(0);
+        @DataAccess(
+                id = CollectorService_registerApi_ApproxLoc,
+                dataType = {DataType.Location_ApproximateLocation})
         TelephonyManager telephonyManager = telephonyTriple.getTelephonyManager();
         PhoneStateListener phoneStateListener = new PhoneStateListener() {
             private final String INNER_TAG = CollectorService.class.getSimpleName() + ".Legacy" + PhoneStateListener.class.getSimpleName();
@@ -864,9 +879,9 @@ public class CollectorService extends Service {
     // Method.invoke()'s result @Top because the callee is not statically known, and the
     // Tuple<Method, Boolean> shape defeats reflection resolution, so the label is asserted
     // here instead of being derived. It is the concrete expansion of the
-    // @PolySinks(sources = {Approximate_location}) that getAllCellInfo() and getCellLocation()
+    // @DataAccessAPI(sources = {Approximate_location}) that getAllCellInfo() and getCellLocation()
     // carry in android/telephony/TelephonyManager.astub: sources = {Approximate_location},
-    // all sinks (a bare @PolySinks expands to no sources / all sinks).
+    // all sinks (a bare @DataAccessAPI expands to no sources / all sinks).
     @SuppressWarnings({"unchecked", "cast.unsafe", "return", "return.type.incompatible",
                        "assignment", "assignment.type.incompatible"})
     private static @Label(sources = {Source.Approximate_location}, sinks = {Sink.Ephemerally_processed, Sink.User_to_user_encrypted, Sink.Encrypted_in_transit, Sink.User_can_request_deletion, Sink.Sh_for_legal_reasons, Sink.Sh_initiated_by_user, Sink.Sh_only_with_consent, Sink.Only_transfer_anonymous_data, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Analytics, Sink.Collected_Developer_communications, Sink.Collected_Advertising_or_marketing, Sink.Collected_Security_and_compliance, Sink.Collected_Personalization, Sink.Collected_Account_management, Sink.Shared_App_functionality, Sink.Shared_Analytics, Sink.Shared_Developer_communications, Sink.Shared_Advertising_or_marketing, Sink.Shared_Security_and_compliance, Sink.Shared_Personalization, Sink.Shared_Account_management, Sink.Shared_with_service_providers}) List<NeighboringCellInfo> castNeighboringCellInfo(@Top Object reflectiveResult) {

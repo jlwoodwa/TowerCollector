@@ -4,10 +4,9 @@
 
 package info.zamojski.soft.towercollector.dev;
 
-import me.tianshili.annotationlib.DataAccess;
-import me.tianshili.annotationlib.DataType;
-
-import static info.zamojski.soft.towercollector.PrivacyAccessIds.DatabaseOperations_DbString_Diag;
+import org.checkerframework.checker.PNL.qual.Label;
+import org.checkerframework.checker.PNL.qual.Sink;
+import org.checkerframework.checker.PNL.qual.Source;
 
 import android.content.Context;
 import android.net.Uri;
@@ -43,7 +42,10 @@ public class DatabaseOperations {
                 FileReader<Void> fileReader = new FileReader<Void>() {
                     @Override
                     protected Void readFileInternal(InputStream inputStream) throws Exception {
-                        try (BufferedOutputStream fileOutputStream = new BufferedOutputStream(new FileOutputStream(dstFile))) {
+                        // The imported file is a TowerCollector measurements database: cell identity
+                        // (Approximate_location) and GPS fixes (Precise_location).
+                        try (@Label(sources = {Source.Approximate_location, Source.Precise_location}, sinks = {Sink.Ephemerally_processed, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Analytics, Sink.Collected_Security_and_compliance, Sink.Shared_App_functionality, Sink.Shared_Analytics})
+                             BufferedOutputStream fileOutputStream = new BufferedOutputStream(new FileOutputStream(dstFile))) {
                             byte[] buffer = new byte[4 * 1024];
                             int bytesRead;
                             while ((bytesRead = inputStream.read(buffer)) != -1) {
@@ -93,6 +95,9 @@ public class DatabaseOperations {
                     @Override
                     protected void writeFileInternal(OutputStream outputStream) throws Exception {
                         try (InputStream fileInputStream = new FileInputStream(srcFile)) {
+                            // The exported bytes are the measurements database: cell identity
+                            // (Approximate_location) and GPS fixes (Precise_location).
+                            @Label(sources = {Source.Approximate_location, Source.Precise_location}, sinks = {Sink.Ephemerally_processed, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Analytics, Sink.Collected_Security_and_compliance, Sink.Shared_App_functionality, Sink.Shared_Analytics})
                             BufferedOutputStream fileOutputStream = new BufferedOutputStream(outputStream);
                             byte[] buffer = new byte[4 * 1024];
                             int bytesRead;
@@ -132,9 +137,6 @@ public class DatabaseOperations {
         }
     }
 
-    @DataAccess(
-            id = DatabaseOperations_DbString_Diag,
-            dataType = {DataType.AppInfoAndPerformance_Diagnostics})
     public static String getDatabaseBaseString(Context context) {
         // invalidate handle
         MeasurementsDatabase.invalidateInstance();
@@ -142,7 +144,10 @@ public class DatabaseOperations {
         File srcFile = getDatabasePath(context);
         // read and compress
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
-            try (GZIPOutputStream gzipOutputStream = new GZIPOutputStream(outputStream)) {
+            // This stream builds the compressed DB dump: app diagnostics on their way into an
+            // ACRA crash report.
+            try (@Label(sources = {Source.Diagnostics}, sinks = {Sink.Ephemerally_processed, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Security_and_compliance, Sink.Shared_Analytics})
+                 GZIPOutputStream gzipOutputStream = new GZIPOutputStream(outputStream)) {
                 try (InputStream fileInputStream = new FileInputStream(srcFile)) {
                     byte[] buffer = new byte[4 * 1024];
                     int bytesRead;

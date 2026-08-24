@@ -90,9 +90,6 @@ public class ExternalBroadcastReceiver extends BroadcastReceiver {
         if (!canStartBackgroundService(context)) {
             return;
         }
-        // All three values record how the collector was started -- the StartupIntent_AppInteract
-        // access -- for inclusion in the crash report.
-        @Label(sources = {Source.App_interactions}, sinks = {Sink.Ephemerally_processed, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Security_and_compliance, Sink.Shared_Analytics})
         ErrorReporter reporter = ACRA.getErrorReporter();
         reporter.putCustomData("STARTUP_INTENT", source.toString());
         reporter.putCustomData("STARTUP_INTENT_IS_BACKGROUND", String.valueOf(isBackground));

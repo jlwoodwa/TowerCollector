@@ -132,11 +132,6 @@ public class MyApplication extends Application {
                 // strange but it happens that app is tested on devices with lower SDK - don't send ACRA reports
                 // also ignore errors caused by system failures
                 if (isSdkVersionSupported() && !hasSystemDied(ex) && !isAndroid10TelephonyManagerLambdaBug(ex) && !hasFileSystemInBadStage(ex)) {
-                    // ACRA.getErrorReporter() is a chained receiver with nowhere to write the
-                    // instantiation, so the handle is bound to a local. What goes through it here is the
-                    // corrupted-database dump and the app's own
-                    // permission list, i.e. app diagnostics, bound for the crash report.
-                    @Label(sources = {Source.Diagnostics}, sinks = {Sink.Ephemerally_processed, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Security_and_compliance, Sink.Shared_Analytics})
                     ErrorReporter reporter = ACRA.getErrorReporter();
                     if (isDatabaseCorrupted(ex)) {
                         String dbString = DatabaseOperations.getDatabaseBaseString(getApplication());
@@ -311,9 +306,6 @@ public class MyApplication extends Application {
                         .build()
                 )
         );
-        // Startup metadata only: a build constant and the app's own manifest permissions.
-        // Neither is user data, so no source -- only the crash-report sinks it may reach.
-        @Label(sources = {}, sinks = {Sink.Ephemerally_processed, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Security_and_compliance, Sink.Shared_Analytics})
         ErrorReporter reporter = ACRA.getErrorReporter();
         reporter.putCustomData("APP_MARKET_NAME", BuildConfig.MARKET_NAME);
         // include list of permissions at startup
@@ -380,10 +372,6 @@ public class MyApplication extends Application {
         String throwableHash = HashUtils.toSha1(throwable.toString());
         if (!handledSilentExceptionHashes.contains(throwableHash)) {
             handledSilentExceptionHashes.add(throwableHash);
-            // The reports this handle sends are exactly what handleSilentException's own
-            // DataTransmission spec above declares: the crash log plus whatever measurement and
-            // diagnostic state reached the failing context.
-            @Label(sources = {Source.Approximate_location, Source.Precise_location, Source.Diagnostics, Source.Crash_logs}, sinks = {Sink.Ephemerally_processed, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Security_and_compliance, Sink.Shared_Analytics})
             ErrorReporter reporter = ACRA.getErrorReporter();
             // include list of permissions at the moment of crash
             reporter.putCustomData("CRASH_PERMISSIONS", PermissionUtils.getAppPermissions());

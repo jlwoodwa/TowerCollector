@@ -73,9 +73,6 @@ public class SplashActivity extends Activity {
                 IntentSource actionSource = getActionSourceOrDefault(startupIntent, IntentSource.Shortcut);
                 switch (action) {
                     case COLLECTOR_TOGGLE_ACTION:
-                        // The startup intent is the app-interaction access TowerCollector already declares as
-                        // StartupIntent_AppInteract and transmits through handleSilentException's report.
-                        @Label(sources = {Source.App_interactions}, sinks = {Sink.Ephemerally_processed, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Security_and_compliance, Sink.Shared_Analytics})
                         ErrorReporter reporter = ACRA.getErrorReporter();
                         reporter.putCustomData("STARTUP_INTENT", startupIntent.toString());
                         toggleCollectorAsync(actionSource);

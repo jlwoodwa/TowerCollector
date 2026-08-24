@@ -36,16 +36,7 @@ public class CellIdentityConverter {
         this.wcdmaValidator = wcdmaValidator;
     }
 
-    // The cells this converter is handed were acquired by TelephonyManager.getAllCellInfo() under
-    // the Api17 measurement-processing event, so every CellIdentity* projected out of one below
-    // carries approximate location. The label is stated here, at the boundary where the cell data
-    // enters the converter, rather than on each projection: it does not reach this parameter on its
-    // own because the acquiring call returns a List<CellInfo> and only the LIST position carries the
-    // access API's instantiation -- the element position stays at the default (container-element gap).
-    // Sources and sinks are exactly the spec-derived label of accessId
-    // CollectorService_registerApi_ApproxLoc, i.e. the @DataAccess on
-    // Api17PlusMeasurementParser.onEvent's event parameter.
-    public Cell convert(@Label(sources = {Source.Approximate_location}, sinks = {Sink.Ephemerally_processed, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Analytics, Sink.Collected_Security_and_compliance, Sink.Shared_App_functionality, Sink.Shared_Analytics}) CellInfo cellInfo) {
+    public Cell convert(CellInfo cellInfo) {
         Cell cell = new Cell();
         cell.setNeighboring(!cellInfo.isRegistered());
         if (cellInfo instanceof CellInfoGsm) {
@@ -93,7 +84,7 @@ public class CellIdentityConverter {
     }
 
     // Same boundary, same reason as convert(CellInfo) above.
-    public String createCellKey(@Label(sources = {Source.Approximate_location}, sinks = {Sink.Ephemerally_processed, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Analytics, Sink.Collected_Security_and_compliance, Sink.Shared_App_functionality, Sink.Shared_Analytics}) CellInfo cellInfo) {
+    public String createCellKey(CellInfo cellInfo) {
         StringBuilder sb = new StringBuilder();
         if (cellInfo instanceof CellInfoGsm) {
             CellInfoGsm gsmCellInfo = (CellInfoGsm) cellInfo;

@@ -4,6 +4,10 @@
 
 package info.zamojski.soft.towercollector.collector.parsers;
 
+import me.tianshili.annotationlib.DataAccess;
+import me.tianshili.annotationlib.DataType;
+import static info.zamojski.soft.towercollector.PrivacyAccessIds.CollectorService_registerApi_ApproxLoc;
+
 import android.location.Location;
 import android.telephony.CellInfo;
 
@@ -170,7 +174,11 @@ public class Api17PlusMeasurementParser extends MeasurementParser {
     }
 
     @Subscribe(threadMode = ThreadMode.BACKGROUND)
-    public void onEvent(Api17PlusMeasurementProcessingEvent event) {
+    public void onEvent(
+            @DataAccess(
+                    id = CollectorService_registerApi_ApproxLoc,
+                    dataType = {DataType.Location_ApproximateLocation})
+            Api17PlusMeasurementProcessingEvent event) {
         ParseResult result = parse(event.getLastLocation(), event.getLastCellInfo(),
                 System.currentTimeMillis(), event.getMinDistance());
         // when saved different event is published

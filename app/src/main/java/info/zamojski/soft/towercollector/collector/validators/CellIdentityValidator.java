@@ -14,9 +14,16 @@ import android.telephony.CellInfoNr;
 import android.telephony.CellInfoTdscdma;
 import android.telephony.CellInfoWcdma;
 
+import org.checkerframework.checker.PNL.qual.Label;
+import org.checkerframework.checker.PNL.qual.Sink;
+import org.checkerframework.checker.PNL.qual.Source;
+
 public class CellIdentityValidator extends CellValidatorBase {
 
-    public boolean isValid(CellInfo cellInfo) {
+    // Same rationale as CellIdentityConverter.convert: the argument arrives as an element of a
+    // List<CellInfo> whose element position stays at the default (container-element gap). Label is
+    // the spec-derived label of accessId CollectorService_registerApi_ApproxLoc.
+    public boolean isValid(@Label(sources = {Source.Approximate_location}, sinks = {Sink.Ephemerally_processed, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Analytics, Sink.Collected_Security_and_compliance, Sink.Shared_App_functionality, Sink.Shared_Analytics}) CellInfo cellInfo) {
         if (cellInfo instanceof CellInfoGsm) {
             CellInfoGsm gsmCellInfo = (CellInfoGsm) cellInfo;
             // If is compatible with API 17 hack (PSC on GSM) return true

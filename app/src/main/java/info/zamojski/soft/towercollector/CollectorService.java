@@ -159,9 +159,6 @@ public class CollectorService extends Service {
     private PowerManager.WakeLock wakeLock;
 
     private IntentSource startIntentSource = IntentSource.System;
-    @DataAccess(
-            id = CollectorService_Diag,
-            dataType = {DataType.AppInfoAndPerformance_Diagnostics})
     private int apiVersionUsed;
 
     // ========== SERVICE ========== //
@@ -335,9 +332,6 @@ public class CollectorService extends Service {
                 locationManager.removeUpdates(locationListener);
         }
         for (TelephonyTriple telephonyTriple : telephonyTriples) {
-            @DataAccess(
-                    id = CollectorService_registerApi_ApproxLoc,
-                    dataType = {DataType.Location_ApproximateLocation})
             TelephonyManager telephonyManager = telephonyTriple.getTelephonyManager();
             PhoneStateListener phoneStateListener = telephonyTriple.getPhoneStateListener();
             if (telephonyManager != null && phoneStateListener != null)
@@ -414,9 +408,6 @@ public class CollectorService extends Service {
         getMeasurementParserHandler().post(measurementParser);
         int telephonyManagerIndex = 0;
         for (TelephonyTriple telephonyTriple : telephonyTriples) {
-            @DataAccess(
-                    id = CollectorService_registerApi_ApproxLoc,
-                    dataType = {DataType.Location_ApproximateLocation})
             TelephonyManager telephonyManager = telephonyTriple.getTelephonyManager();
             // callback is registered for all sim cards but it's hard to union 2 data sets reported at different time to process them as one, so calling getAllCellInfo to get at least partially refreshed data in a single call
             final int finalTelephonyManagerIndex = telephonyManagerIndex;
@@ -495,9 +486,6 @@ public class CollectorService extends Service {
                     List<CellInfo> cellInfo;
                     if (MobileUtils.isApi29Limited()) {
                         for (TelephonyTriple telephonyTriple : telephonyTriples) {
-                            @DataAccess(
-                                    id = CollectorService_registerApi_ApproxLoc,
-                                    dataType = {DataType.Location_ApproximateLocation})
                             TelephonyManager telephonyManager = telephonyTriple.getTelephonyManager();
                             TelephonyManager.CellInfoCallback cellInfoUpdateRequestCallback = (TelephonyManager.CellInfoCallback) telephonyTriple.getCellInfoUpdateRequestCallback();
                             // value is cached and update needs to be requested
@@ -527,9 +515,6 @@ public class CollectorService extends Service {
         measurementParser = new MeasurementParserFactory().CreateApi1Parser(transportMode.getAccuracy(), collectNeighboringCells);
         getMeasurementParserHandler().post(measurementParser);
         TelephonyTriple telephonyTriple = telephonyTriples.get(0);
-        @DataAccess(
-                id = CollectorService_registerApi_ApproxLoc,
-                dataType = {DataType.Location_ApproximateLocation})
         TelephonyManager telephonyManager = telephonyTriple.getTelephonyManager();
         PhoneStateListener phoneStateListener = new PhoneStateListener() {
             private final String INNER_TAG = CollectorService.class.getSimpleName() + ".Legacy" + PhoneStateListener.class.getSimpleName();
@@ -542,7 +527,11 @@ public class CollectorService extends Service {
             }
 
             @Override
-            public void onCellLocationChanged(CellLocation cellLocation) {
+            public void onCellLocationChanged(
+                    @DataAccess(
+                            id = CollectorService_registerApi_ApproxLoc,
+                            dataType = {DataType.Location_ApproximateLocation})
+                    CellLocation cellLocation) {
                 try {
                     Timber.tag(INNER_TAG).d("onCellLocationChanged(): %s", cellLocation);
                     List<NeighboringCellInfo> neighboringCells = null;
@@ -601,6 +590,7 @@ public class CollectorService extends Service {
             @Override
             public void run() {
                 try {
+                    //Aaryan: this seems fine
                     @DataAccess(
                             id = CollectorService_NetMonsterListener_ApproxLoc,
                             dataType = {DataType.Location_ApproximateLocation})

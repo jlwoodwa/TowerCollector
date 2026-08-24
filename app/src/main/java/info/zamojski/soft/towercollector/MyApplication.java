@@ -8,10 +8,6 @@ import static info.zamojski.soft.towercollector.PrivacyAccessIds.CollectorServic
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.CollectorService_NetMonsterListener_ApproxLoc;
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.CollectorService_registerApi_ApproxLoc;
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.CollectorService_telephonyTriple;
-import static info.zamojski.soft.towercollector.PrivacyAccessIds.CollectorService_Diag;
-import static info.zamojski.soft.towercollector.PrivacyAccessIds.ExportAction_AppInteract;
-import static info.zamojski.soft.towercollector.PrivacyAccessIds.HelpDialogBox_AppInteract;
-import static info.zamojski.soft.towercollector.PrivacyAccessIds.MainActivity_onClick_AppInteract;
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.MobileUtils_Api17Probe_ApproxLoc;
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.MobileUtils_NetMonsterProbe_ApproxLoc;
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.MyApplication_SilentException_CrashLogs;
@@ -333,13 +329,6 @@ public class MyApplication extends Application {
         return customizedFields.toArray(new ReportField[0]);
     }
 
-    @DataTransmission(
-            accessId = {MainActivity_onClick_AppInteract, HelpDialogBox_AppInteract, CollectorService_Diag,
-                       CollectorService_registerApi_ApproxLoc, CollectorService_NetMonsterListener_ApproxLoc,
-                       CollectorService_LocationListener_PreciseLoc, CollectorService_telephonyTriple,
-                       ExportAction_AppInteract}, // implicit flow only
-            collectionAttribute = {TransmittedOffDevice.True, CollectedFor.Analytics, OptionalCollection.False, NotStoredInBackend.False, EncryptionInTransit.False, UserRequestDelete.False, UserToUserEncryption.False},
-            sharingAttribute = {SharedWithThirdParty.True, SharedFor.Analytics, OnlySharedWithServiceProviders.True, OnlySharedForLegalPurposes.False, OnlyInitiatedByUser.False, OnlyAfterGettingUserConsent.False, OnlyTransferringAnonymousData.False})
     public static IAnalyticsReportingService getAnalytics() {
         return analyticsService;
     }

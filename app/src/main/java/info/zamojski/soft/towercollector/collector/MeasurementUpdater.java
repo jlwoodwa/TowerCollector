@@ -4,10 +4,6 @@
 
 package info.zamojski.soft.towercollector.collector;
 
-import me.tianshili.annotationlib.DataAccess;
-import me.tianshili.annotationlib.DataType;
-import static info.zamojski.soft.towercollector.PrivacyAccessIds.CollectorService_registerApi_ApproxLoc;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -151,26 +147,14 @@ public class MeasurementUpdater {
     private boolean isCellLocationEqual(CellLocation cl1, CellLocation cl2) {
         boolean result;
         if (cl1 instanceof GsmCellLocation && cl2 instanceof GsmCellLocation) {
-            @DataAccess(
-                    id = CollectorService_registerApi_ApproxLoc,
-                    dataType = {DataType.Location_ApproximateLocation})
             GsmCellLocation gsm1 = (GsmCellLocation) cl1;
-            @DataAccess(
-                    id = CollectorService_registerApi_ApproxLoc,
-                    dataType = {DataType.Location_ApproximateLocation})
             GsmCellLocation gsm2 = (GsmCellLocation) cl2;
             result = (gsm1.getCid() == gsm2.getCid()
                     && gsm1.getLac() == gsm2.getLac()
                     && gsm1.getPsc() == gsm2.getPsc());
             Timber.d("isCellLocationEqual(): GSM equals = %s", result);
         } else if (cl1 instanceof CdmaCellLocation && cl2 instanceof CdmaCellLocation) {
-            @DataAccess(
-                    id = CollectorService_registerApi_ApproxLoc,
-                    dataType = {DataType.Location_ApproximateLocation})
             CdmaCellLocation cdma1 = (CdmaCellLocation) cl1;
-            @DataAccess(
-                    id = CollectorService_registerApi_ApproxLoc,
-                    dataType = {DataType.Location_ApproximateLocation})
             CdmaCellLocation cdma2 = (CdmaCellLocation) cl2;
             result = (cdma1.getBaseStationId() == cdma2.getBaseStationId()
                     && cdma1.getNetworkId() == cdma2.getNetworkId()

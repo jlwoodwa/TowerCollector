@@ -27,6 +27,10 @@ import android.telephony.CellSignalStrengthTdscdma;
 import android.telephony.CellSignalStrengthWcdma;
 import android.telephony.NeighboringCellInfo;
 
+import org.checkerframework.checker.PNL.qual.Label;
+import org.checkerframework.checker.PNL.qual.Sink;
+import org.checkerframework.checker.PNL.qual.Source;
+
 public class CellSignalConverter {
 
     private static final boolean isApi24 = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N;
@@ -34,7 +38,10 @@ public class CellSignalConverter {
     private static final boolean isApi29 = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
     private static final boolean isApi30 = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R;
 
-    public void update(Cell cell, CellInfo cellInfo) {
+    // Same rationale as CellIdentityConverter.convert: the argument arrives as an element of a
+    // List<CellInfo> whose element position stays at the default (container-element gap). Label is
+    // the spec-derived label of accessId CollectorService_registerApi_ApproxLoc.
+    public void update(Cell cell, @Label(sources = {Source.Approximate_location}, sinks = {Sink.Ephemerally_processed, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Analytics, Sink.Collected_Security_and_compliance, Sink.Shared_App_functionality, Sink.Shared_Analytics}) CellInfo cellInfo) {
         if (cellInfo instanceof CellInfoGsm) {
             CellInfoGsm gsmCellInfo = (CellInfoGsm) cellInfo;
             CellIdentityGsm identity = gsmCellInfo.getCellIdentity();

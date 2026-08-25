@@ -1,0 +1,24 @@
+# TowerCollector component map (hand-written; senders keyed by the enclosing named method's
+# signature, per IntentVisitor.retrieveSendIntentPath). Only @SendIntent-visible shapes need
+# lines (startActivity / sendBroadcast); startService, startForegroundService, PendingIntent.*,
+# startActivityForResult and Fragment.startActivity are not @SendIntent-stubbed and are never
+# looked up. RECEIVER_NOT_FOUND marks sends that leave the app (OS activities, other apps).
+
+# --- app-internal edges ---
+info.zamojski.soft.towercollector.QuickSettingsTileServiceBase.onClick(java.lang.String,boolean) -> info.zamojski.soft.towercollector.SplashActivity
+info.zamojski.soft.towercollector.SplashActivity.startMainActivity() -> info.zamojski.soft.towercollector.MainActivity
+info.zamojski.soft.towercollector.MainActivity.startPreferencesActivity() -> info.zamojski.soft.towercollector.preferences.PreferencesActivity
+info.zamojski.soft.towercollector.preferences.PreferenceFragmentBase.onOptionsItemSelected(android.view.MenuItem) -> info.zamojski.soft.towercollector.preferences.PreferencesActivity
+
+# --- app-external edges ---
+info.zamojski.soft.towercollector.MainActivity.onItemClick(android.widget.AdapterView,android.view.View,int,long) -> RECEIVER_NOT_FOUND
+info.zamojski.soft.towercollector.MainActivity.exportOpenAction() -> RECEIVER_NOT_FOUND
+info.zamojski.soft.towercollector.MainActivity.exportShareAction() -> RECEIVER_NOT_FOUND
+info.zamojski.soft.towercollector.MainActivity.startNetworkTypeSystemActivity() -> RECEIVER_NOT_FOUND
+info.zamojski.soft.towercollector.MainActivity.startDonateWebBrowserActivity() -> RECEIVER_NOT_FOUND
+info.zamojski.soft.towercollector.MainActivity.onClick(android.content.DialogInterface,int) -> RECEIVER_NOT_FOUND
+info.zamojski.soft.towercollector.preferences.InformationPreferenceFragment.onPreferenceClick(androidx.preference.Preference) -> RECEIVER_NOT_FOUND
+info.zamojski.soft.towercollector.preferences.DisplayPreferenceFragment.openNotificationSettingsActivity() -> RECEIVER_NOT_FOUND
+info.zamojski.soft.towercollector.preferences.DialogEnabledPreferenceFragment.onPreferenceClick(androidx.preference.Preference) -> RECEIVER_NOT_FOUND
+info.zamojski.soft.towercollector.utils.PermissionUtils.openAppSettings(android.content.Context) -> RECEIVER_NOT_FOUND
+info.zamojski.soft.towercollector.broadcast.ExternalBroadcastSender.sendMeasurementsCollectedBroadcast(info.zamojski.soft.towercollector.model.Measurement) -> RECEIVER_NOT_FOUND

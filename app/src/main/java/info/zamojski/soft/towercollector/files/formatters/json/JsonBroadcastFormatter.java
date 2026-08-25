@@ -118,13 +118,16 @@ public class JsonBroadcastFormatter extends JsonFormatterBase implements IJsonFo
         return exportDateFormatter.format(new Date(timestamp));
     }
 
-    private Object formatNullable(int value, int invalid) {
+    // Explicit: this method legitimately returns either a boxed number or JSONObject.NULL, so no
+    // value-range summary is possible. Blocks the Value checker's WPI from narrowing the return
+    // (upstream boxing-LUB bug, Reports/CF-WPI-Boxing-LUB-Bug.md).
+    private @org.checkerframework.common.value.qual.UnknownVal Object formatNullable(int value, int invalid) {
         if (value == invalid)
             return JSONObject.NULL;
         return value;
     }
 
-    private Object formatNullable(long value, long invalid) {
+    private @org.checkerframework.common.value.qual.UnknownVal Object formatNullable(long value, long invalid) {
         if (value == invalid)
             return JSONObject.NULL;
         return value;

@@ -141,16 +141,7 @@ public class CellLocationSignalConverter {
         return wcdmaEcioMethod;
     }
 
-    // Method.invoke()'s result is @Top because the callee is not statically known, so the label is
-    // asserted here instead of being derived. The reflected targets are the hidden SignalStrength
-    // getters (getWcdmaRscp/getWcdmaEcio/getLteDbm/getLteSignalStrength): cell signal strength,
-    // the same Approximate_location datum the labeled TelephonyManager APIs in
-    // android/telephony/TelephonyManager.astub carry, with the same bare-@DataAccessAPI expansion
-    // (sources = {Approximate_location}, all sinks). Same pattern as
-    // CollectorService#castNeighboringCellInfo.
-    @SuppressWarnings({"unchecked", "cast.unsafe", "return", "return.type.incompatible",
-                       "assignment", "assignment.type.incompatible"})
-    private static @Label(sources = {Source.Approximate_location}, sinks = {Sink.Ephemerally_processed, Sink.User_to_user_encrypted, Sink.Encrypted_in_transit, Sink.User_can_request_deletion, Sink.Sh_for_legal_reasons, Sink.Sh_initiated_by_user, Sink.Sh_only_with_consent, Sink.Only_transfer_anonymous_data, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Analytics, Sink.Collected_Developer_communications, Sink.Collected_Advertising_or_marketing, Sink.Collected_Security_and_compliance, Sink.Collected_Personalization, Sink.Collected_Account_management, Sink.Shared_App_functionality, Sink.Shared_Analytics, Sink.Shared_Developer_communications, Sink.Shared_Advertising_or_marketing, Sink.Shared_Security_and_compliance, Sink.Shared_Personalization, Sink.Shared_Account_management, Sink.Shared_with_service_providers}) int castSignalInt(@Top Object reflectiveResult) {
+    private static int castSignalInt(Object reflectiveResult) {
         return (Integer) reflectiveResult;
     }
 

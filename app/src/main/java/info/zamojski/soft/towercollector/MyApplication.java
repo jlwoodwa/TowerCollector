@@ -123,6 +123,13 @@ public class MyApplication extends Application {
     private void initUnhandledExceptionHandler() {
         defaultHandler = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+            // Declares the ACRA custom-crash-data channel (DB diagnostic string + granted
+            // permissions). accessId = {}: everything attached here is bottom-label data by
+            // owner ruling (permission lists and the DB base string are not private data).
+            @DataTransmission(
+                    accessId = {},
+                    collectionAttribute = {TransmittedOffDevice.True, CollectedFor.AppFunctionality, CollectedFor.FraudPreventionAndSecurityAndCompliance, OptionalCollection.False, NotStoredInBackend.False, EncryptionInTransit.False, UserRequestDelete.False, UserToUserEncryption.False},
+                    sharingAttribute = {SharedWithThirdParty.True, SharedFor.Analytics, OnlySharedWithServiceProviders.True, OnlySharedForLegalPurposes.False, OnlyInitiatedByUser.False, OnlyAfterGettingUserConsent.False, OnlyTransferringAnonymousData.False})
             @Override
             public void uncaughtException(@NotNull Thread thread, @NotNull Throwable ex) {
                 Timber.e(ex, "CRASHED");
@@ -262,6 +269,12 @@ public class MyApplication extends Application {
         analyticsService = new AnalyticsServiceFactory().createInstance();
     }
 
+    // Declares the ACRA startup custom-data channel (market name + granted permissions).
+    // accessId = {}: bottom-label data only, by owner ruling.
+    @DataTransmission(
+            accessId = {},
+            collectionAttribute = {TransmittedOffDevice.True, CollectedFor.AppFunctionality, CollectedFor.FraudPreventionAndSecurityAndCompliance, OptionalCollection.False, NotStoredInBackend.False, EncryptionInTransit.False, UserRequestDelete.False, UserToUserEncryption.False},
+            sharingAttribute = {SharedWithThirdParty.True, SharedFor.Analytics, OnlySharedWithServiceProviders.True, OnlySharedForLegalPurposes.False, OnlyInitiatedByUser.False, OnlyAfterGettingUserConsent.False, OnlyTransferringAnonymousData.False})
     private void initACRA() {
         Timber.d("initACRA(): Initializing ACRA");
         // enable for diagnostics only ACRA.DEV_LOGGING = true;

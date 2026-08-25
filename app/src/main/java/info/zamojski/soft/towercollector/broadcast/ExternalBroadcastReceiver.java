@@ -28,6 +28,22 @@ import java.util.List;
 
 import info.zamojski.soft.towercollector.CollectorService;
 import info.zamojski.soft.towercollector.MyApplication;
+
+import me.tianshili.annotationlib.DataTransmission;
+import me.tianshili.annotationlib.collectionAttribute.CollectedFor;
+import me.tianshili.annotationlib.collectionAttribute.EncryptionInTransit;
+import me.tianshili.annotationlib.collectionAttribute.NotStoredInBackend;
+import me.tianshili.annotationlib.collectionAttribute.OptionalCollection;
+import me.tianshili.annotationlib.collectionAttribute.TransmittedOffDevice;
+import me.tianshili.annotationlib.collectionAttribute.UserRequestDelete;
+import me.tianshili.annotationlib.collectionAttribute.UserToUserEncryption;
+import me.tianshili.annotationlib.sharingAttribute.OnlyAfterGettingUserConsent;
+import me.tianshili.annotationlib.sharingAttribute.OnlyInitiatedByUser;
+import me.tianshili.annotationlib.sharingAttribute.OnlySharedForLegalPurposes;
+import me.tianshili.annotationlib.sharingAttribute.OnlySharedWithServiceProviders;
+import me.tianshili.annotationlib.sharingAttribute.OnlyTransferringAnonymousData;
+import me.tianshili.annotationlib.sharingAttribute.SharedFor;
+import me.tianshili.annotationlib.sharingAttribute.SharedWithThirdParty;
 import info.zamojski.soft.towercollector.R;
 import info.zamojski.soft.towercollector.analytics.IntentSource;
 import info.zamojski.soft.towercollector.enums.FileType;
@@ -86,6 +102,14 @@ public class ExternalBroadcastReceiver extends BroadcastReceiver {
         startCollectorServiceInternal(context, source, true);
     }
 
+    // Declares the ACRA custom-crash-data channel (startup source, background flag,
+    // permission status). accessId = {}: all bottom-label data by owner ruling (received
+    // intents are bottom under the temporary intent model; granted-permission state is
+    // not private data).
+    @DataTransmission(
+            accessId = {},
+            collectionAttribute = {TransmittedOffDevice.True, CollectedFor.AppFunctionality, CollectedFor.FraudPreventionAndSecurityAndCompliance, OptionalCollection.False, NotStoredInBackend.False, EncryptionInTransit.False, UserRequestDelete.False, UserToUserEncryption.False},
+            sharingAttribute = {SharedWithThirdParty.True, SharedFor.Analytics, OnlySharedWithServiceProviders.True, OnlySharedForLegalPurposes.False, OnlyInitiatedByUser.False, OnlyAfterGettingUserConsent.False, OnlyTransferringAnonymousData.False})
     private void startCollectorServiceInternal(Context context, IntentSource source, boolean isBackground) {
         if (!canStartBackgroundService(context)) {
             return;

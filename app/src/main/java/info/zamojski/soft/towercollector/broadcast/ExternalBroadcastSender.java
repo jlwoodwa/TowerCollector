@@ -13,6 +13,18 @@ import org.json.JSONException;
 
 import java.util.List;
 
+import static info.zamojski.soft.towercollector.PrivacyAccessIds.*;
+
+import me.tianshili.annotationlib.DataTransmission;
+import me.tianshili.annotationlib.collectionAttribute.EncryptionInTransit;
+import me.tianshili.annotationlib.collectionAttribute.NotStoredInBackend;
+import me.tianshili.annotationlib.collectionAttribute.OptionalCollection;
+import me.tianshili.annotationlib.collectionAttribute.TransmittedOffDevice;
+import me.tianshili.annotationlib.collectionAttribute.UserRequestDelete;
+import me.tianshili.annotationlib.collectionAttribute.UserToUserEncryption;
+import me.tianshili.annotationlib.sharingAttribute.SharedFor;
+import me.tianshili.annotationlib.sharingAttribute.SharedWithThirdParty;
+
 import info.zamojski.soft.towercollector.MyApplication;
 import info.zamojski.soft.towercollector.events.MeasurementsCollectedEvent;
 import info.zamojski.soft.towercollector.files.formatters.json.IJsonFormatter;
@@ -27,6 +39,19 @@ public class ExternalBroadcastSender implements Runnable {
 
     private JsonBroadcastFormatter formatter;
 
+    // The one deliberate non-bottom intent send in the app: measurement JSON broadcast to
+    // external receivers. The temporary intent model bounds putExtra at bottom; the manual
+    // @DataTransmission below discharges that bound (the checker accepts any label at a
+    // @PutExtra call inside a Matcha-annotated method) -- sound because the action string is
+    // app-external and nothing in this app registers a receiver for it (manually confirmed),
+    // so the extra can't be read back into the app.
+    @DataTransmission(
+            accessId = {CollectorService_registerApi_ApproxLoc, CollectorService_NetMonsterListener_ApproxLoc,
+                    CollectorService_LocationListener_PreciseLoc, CollectorService_telephonyTriple,
+                    MobileUtils_Api17Probe_ApproxLoc, MobileUtils_NetMonsterProbe_ApproxLoc},
+            collectionAttribute = {TransmittedOffDevice.False, OptionalCollection.False, NotStoredInBackend.False,
+                    EncryptionInTransit.False, UserRequestDelete.False, UserToUserEncryption.False},
+            sharingAttribute = {SharedWithThirdParty.True, SharedFor.AppFunctionality})
     private void sendMeasurementsCollectedBroadcast(Measurement measurement) {
         Timber.i("sendMeasurementsCollectedBroadcast(): Sending broadcast to external apps");
         if (formatter == null) {

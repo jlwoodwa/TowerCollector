@@ -10,6 +10,22 @@ import org.checkerframework.checker.PNL.qual.Source;
 
 import info.zamojski.soft.towercollector.analytics.IntentSource;
 import info.zamojski.soft.towercollector.broadcast.ExternalBroadcastReceiver;
+
+import me.tianshili.annotationlib.DataTransmission;
+import me.tianshili.annotationlib.collectionAttribute.CollectedFor;
+import me.tianshili.annotationlib.collectionAttribute.EncryptionInTransit;
+import me.tianshili.annotationlib.collectionAttribute.NotStoredInBackend;
+import me.tianshili.annotationlib.collectionAttribute.OptionalCollection;
+import me.tianshili.annotationlib.collectionAttribute.TransmittedOffDevice;
+import me.tianshili.annotationlib.collectionAttribute.UserRequestDelete;
+import me.tianshili.annotationlib.collectionAttribute.UserToUserEncryption;
+import me.tianshili.annotationlib.sharingAttribute.OnlyAfterGettingUserConsent;
+import me.tianshili.annotationlib.sharingAttribute.OnlyInitiatedByUser;
+import me.tianshili.annotationlib.sharingAttribute.OnlySharedForLegalPurposes;
+import me.tianshili.annotationlib.sharingAttribute.OnlySharedWithServiceProviders;
+import me.tianshili.annotationlib.sharingAttribute.OnlyTransferringAnonymousData;
+import me.tianshili.annotationlib.sharingAttribute.SharedFor;
+import me.tianshili.annotationlib.sharingAttribute.SharedWithThirdParty;
 import info.zamojski.soft.towercollector.dao.MeasurementsDatabase;
 import info.zamojski.soft.towercollector.export.ExportWorker;
 import info.zamojski.soft.towercollector.providers.preferences.PreferencesProvider;
@@ -63,6 +79,13 @@ public class SplashActivity extends Activity {
     }
 
     @Override
+    // Declares the ACRA custom-crash-data channel (the stringified startup intent).
+    // accessId = {}: received intents are bottom-label by the temporary intent model,
+    // so the stringified intent carries no labeled data (owner ruling).
+    @DataTransmission(
+            accessId = {},
+            collectionAttribute = {TransmittedOffDevice.True, CollectedFor.AppFunctionality, CollectedFor.FraudPreventionAndSecurityAndCompliance, OptionalCollection.False, NotStoredInBackend.False, EncryptionInTransit.False, UserRequestDelete.False, UserToUserEncryption.False},
+            sharingAttribute = {SharedWithThirdParty.True, SharedFor.Analytics, OnlySharedWithServiceProviders.True, OnlySharedForLegalPurposes.False, OnlyInitiatedByUser.False, OnlyAfterGettingUserConsent.False, OnlyTransferringAnonymousData.False})
     protected void onStart() {
         super.onStart();
         Timber.d("onStart(): Starting splash screen");

@@ -38,3 +38,6 @@ captures/
 # OS X files
 .DS_Store
 
+
+# Privado scan artifacts (generated; embed absolute local paths)
+.privado/

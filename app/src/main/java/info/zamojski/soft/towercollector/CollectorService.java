@@ -590,7 +590,6 @@ public class CollectorService extends Service {
             @Override
             public void run() {
                 try {
-                    //Aaryan: this seems fine
                     @DataAccess(
                             id = CollectorService_NetMonsterListener_ApproxLoc,
                             dataType = {DataType.Location_ApproximateLocation})

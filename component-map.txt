@@ -1,14 +1,30 @@
 # TowerCollector component map (hand-written; senders keyed by the enclosing named method's
-# signature, per IntentVisitor.retrieveSendIntentPath). Only @SendIntent-visible shapes need
-# lines (startActivity / sendBroadcast); startService, startForegroundService, PendingIntent.*,
-# startActivityForResult and Fragment.startActivity are not @SendIntent-stubbed and are never
-# looked up. RECEIVER_NOT_FOUND marks sends that leave the app (OS activities, other apps).
+# signature, per IntentRouting.senderSignature). Every @SendIntent-stubbed send needs a line once
+# its Intent's label is not bottom: startActivity, startActivityForResult, sendBroadcast,
+# startService/startForegroundService (incl. ContextCompat's), bindService, setResult,
+# PendingIntent.getActivity/getBroadcast/getService. RECEIVER_NOT_FOUND marks sends that leave
+# the app (OS activities, other apps). Receivers are named by canonical class name.
+#
+# Not listed: CollectorNotificationHelper.createStopCollectorIntent(), a PendingIntent broadcast
+# to CollectorService's anonymous stopRequestBroadcastReceiver. An anonymous class has no name a
+# receiver entry can resolve to; the Intent carries only an action and the package, so its label
+# stays bottom and the send is never looked up.
 
 # --- app-internal edges ---
 info.zamojski.soft.towercollector.QuickSettingsTileServiceBase.onClick(java.lang.String,boolean) -> info.zamojski.soft.towercollector.SplashActivity
 info.zamojski.soft.towercollector.SplashActivity.startMainActivity() -> info.zamojski.soft.towercollector.MainActivity
 info.zamojski.soft.towercollector.MainActivity.startPreferencesActivity() -> info.zamojski.soft.towercollector.preferences.PreferencesActivity
 info.zamojski.soft.towercollector.preferences.PreferenceFragmentBase.onOptionsItemSelected(android.view.MenuItem) -> info.zamojski.soft.towercollector.preferences.PreferencesActivity
+info.zamojski.soft.towercollector.MainActivity.onStart() -> info.zamojski.soft.towercollector.CollectorService
+info.zamojski.soft.towercollector.MainActivity.startCollectorServiceInternal() -> info.zamojski.soft.towercollector.CollectorService
+info.zamojski.soft.towercollector.MainActivity.onEvent(info.zamojski.soft.towercollector.events.CollectorStartedEvent) -> info.zamojski.soft.towercollector.CollectorService
+info.zamojski.soft.towercollector.broadcast.ExternalBroadcastReceiver.startCollectorServiceInternal(android.content.Context,info.zamojski.soft.towercollector.analytics.IntentSource,boolean) -> info.zamojski.soft.towercollector.CollectorService
+info.zamojski.soft.towercollector.updater.UpdaterNotificationHelper.createMainActivityResultIntent(info.zamojski.soft.towercollector.model.UpdateInfo) -> info.zamojski.soft.towercollector.MainActivity
+info.zamojski.soft.towercollector.collector.CollectorNotificationHelper.createOpenMainActivityIntent() -> info.zamojski.soft.towercollector.MainActivity
+info.zamojski.soft.towercollector.export.ExportNotificationHelper.createOpenMainActivityIntent() -> info.zamojski.soft.towercollector.MainActivity
+info.zamojski.soft.towercollector.export.ExportNotificationHelper.createCancelExportIntent() -> info.zamojski.soft.towercollector.broadcast.ExternalBroadcastReceiver
+info.zamojski.soft.towercollector.uploader.UploaderNotificationHelper.createOpenMainActivityIntent() -> info.zamojski.soft.towercollector.MainActivity
+info.zamojski.soft.towercollector.uploader.UploaderNotificationHelper.createCancelUploaderIntent() -> info.zamojski.soft.towercollector.broadcast.ExternalBroadcastReceiver
 
 # --- app-external edges ---
 info.zamojski.soft.towercollector.MainActivity.onItemClick(android.widget.AdapterView,android.view.View,int,long) -> RECEIVER_NOT_FOUND
@@ -22,3 +38,7 @@ info.zamojski.soft.towercollector.preferences.DisplayPreferenceFragment.openNoti
 info.zamojski.soft.towercollector.preferences.DialogEnabledPreferenceFragment.onPreferenceClick(androidx.preference.Preference) -> RECEIVER_NOT_FOUND
 info.zamojski.soft.towercollector.utils.PermissionUtils.openAppSettings(android.content.Context) -> RECEIVER_NOT_FOUND
 info.zamojski.soft.towercollector.broadcast.ExternalBroadcastSender.sendMeasurementsCollectedBroadcast(info.zamojski.soft.towercollector.model.Measurement) -> RECEIVER_NOT_FOUND
+info.zamojski.soft.towercollector.MainActivity.startBatteryOptimizationsSystemActivity() -> RECEIVER_NOT_FOUND
+info.zamojski.soft.towercollector.MainActivity.startBatterySaverSystemActivity() -> RECEIVER_NOT_FOUND
+info.zamojski.soft.towercollector.MainActivity.startAirplaneModeSystemActivity() -> RECEIVER_NOT_FOUND
+info.zamojski.soft.towercollector.utils.StorageUtils.requestStorageUri(android.app.Activity) -> RECEIVER_NOT_FOUND

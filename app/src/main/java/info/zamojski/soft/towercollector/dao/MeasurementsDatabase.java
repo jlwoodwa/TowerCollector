@@ -981,6 +981,12 @@ public class MeasurementsDatabase {
 
         private Context context;
 
+        // The constructor's result carries the database's label, the same label as the
+        // MeasurementsDatabase.helper field it is assigned to. SQLiteOpenHelper has a qualifier
+        // parameter (invariant), and a `new` of such a class otherwise takes its constructor's
+        // default result label, bottom, which the labeled field rejects. Stopgap: a checker rule
+        // letting `new` take an explicitly labeled target's label would make this redundant.
+        @Label(sources = {Source.Approximate_location, Source.Precise_location}, sinks = {Sink.Ephemerally_processed, Sink.User_to_user_encrypted, Sink.Encrypted_in_transit, Sink.Sh_initiated_by_user, Sink.Sh_only_with_consent, Sink.Only_transfer_anonymous_data, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Analytics, Sink.Collected_Security_and_compliance, Sink.Shared_App_functionality, Sink.Shared_Analytics})
         MeasurementsOpenHelper(Context context) {
             super(context, DATABASE_FILE_NAME, null, DATABASE_FILE_VERSION);
             this.context = context;

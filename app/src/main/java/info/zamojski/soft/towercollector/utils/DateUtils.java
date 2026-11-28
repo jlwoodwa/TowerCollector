@@ -10,6 +10,8 @@ import java.util.GregorianCalendar;
 import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 
+import org.checkerframework.checker.PNL.qual.PolyLabel;
+
 public class DateUtils {
     private static final long MILLIS_IN_DAY = 24 * 60 * 60 * 1000;
 
@@ -28,7 +30,12 @@ public class DateUtils {
         return cal.get(Calendar.YEAR);
     }
 
-    public static long getTimeDiff(long start, long end) {
+    // Polymorphic: the difference carries its arguments' label at each call. Without this, WPI
+    // gives the method one label shared by all callers, so database timestamps (labeled location
+    // under the qualifier-parameterized SQLite stubs, MeasurementsDatabase.getAnalyticsStatistics)
+    // made the update-check date difference in MainActivity location too, and the branch on it
+    // raised the program counter into a preference write.
+    public static @PolyLabel long getTimeDiff(@PolyLabel long start, @PolyLabel long end) {
         long diffInMillis = start - end;
         long diffInDays = TimeUnit.MILLISECONDS.toDays(diffInMillis);
         return diffInDays;

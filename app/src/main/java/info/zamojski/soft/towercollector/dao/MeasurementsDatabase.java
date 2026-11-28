@@ -24,6 +24,8 @@ import info.zamojski.soft.towercollector.dao.migration.DbMigrationHelper;
 import info.zamojski.soft.towercollector.enums.NetworkGroup;
 import org.checkerframework.checker.PNL.qual.Label;
 import org.checkerframework.checker.PNL.qual.Sink;
+import org.checkerframework.checker.PNL.qual.Source;
+import org.checkerframework.checker.PNL.qual.Top;
 import info.zamojski.soft.towercollector.model.AnalyticsStatistics;
 import info.zamojski.soft.towercollector.model.Boundaries;
 import info.zamojski.soft.towercollector.model.Cell;
@@ -42,12 +44,15 @@ public class MeasurementsDatabase {
 
     private static final int NUM_OF_DELETIONS_PER_ONE_QUERY = 50;
 
-    // A database HANDLE, not data. The sensitivity of what is read through it comes from
-    // query()/getInt() resolving @PolyLabel against their arguments -- the same rule
-    // SQLiteDatabase.astub already states for openDatabase's result. Pinned because rule 10.I
-    // otherwise folds this constructor's @Top @EffectsBound into the field, which makes every value
-    // read out of the database @Top.
-    private final @Label(sources = {}, sinks = {Sink.Ephemerally_processed, Sink.User_to_user_encrypted, Sink.Encrypted_in_transit, Sink.User_can_request_deletion, Sink.Sh_for_legal_reasons, Sink.Sh_initiated_by_user, Sink.Sh_only_with_consent, Sink.Only_transfer_anonymous_data, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Analytics, Sink.Collected_Developer_communications, Sink.Collected_Advertising_or_marketing, Sink.Collected_Security_and_compliance, Sink.Collected_Personalization, Sink.Collected_Account_management, Sink.Shared_App_functionality, Sink.Shared_Analytics, Sink.Shared_Developer_communications, Sink.Shared_Advertising_or_marketing, Sink.Shared_Security_and_compliance, Sink.Shared_Personalization, Sink.Shared_Account_management, Sink.Shared_with_service_providers}) MeasurementsOpenHelper helper;
+    // The label of the data stored in measurements.db. SQLiteOpenHelper and SQLiteDatabase carry a
+    // qualifier parameter (SourceCode/.../android/database/sqlite/*.astub), so this helper's label
+    // is the label of every handle it returns: getWritableDatabase() handles must match exactly
+    // what insertMeasurement() stores (GPS fixes: Precise_location; cells and signals:
+    // Approximate_location), and everything read back through getReadableDatabase() carries it.
+    // The sink set is exactly the one the stored rows carry (run 2 reported it at insertMeasurement):
+    // invariance requires equality, not just compatibility.
+    // Pinned rather than inferred, so the constructor's @Top @EffectsBound is not folded in.
+    private final @Label(sources = {Source.Approximate_location, Source.Precise_location}, sinks = {Sink.Ephemerally_processed, Sink.User_to_user_encrypted, Sink.Encrypted_in_transit, Sink.Sh_initiated_by_user, Sink.Sh_only_with_consent, Sink.Only_transfer_anonymous_data, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Analytics, Sink.Collected_Security_and_compliance, Sink.Shared_App_functionality, Sink.Shared_Analytics}) MeasurementsOpenHelper helper;
 
     private static volatile MeasurementsDatabase instance = null;
 
@@ -956,7 +961,17 @@ public class MeasurementsDatabase {
             count = cursor.getInt(0);
         }
         cursor.close();
-        return count == 4; // number of tables
+        return schemaMetadata(count == 4); // number of tables
+    }
+
+    // Trusted boundary. hasValidSchema() reads only sqlite_master, SQLite's schema catalog: whether
+    // the 4 app tables exist, which onCreate() fixes before any measurement is stored. It never
+    // reads a row of collected data, but the database carries ONE label for every read, so the
+    // result would otherwise inherit the location label. Valid only while the query above reads
+    // sqlite_master alone.
+    @SuppressWarnings({"cast.unsafe", "return", "return.type.incompatible"})
+    private static @Label(sources = {}, sinks = {Sink.Ephemerally_processed, Sink.User_to_user_encrypted, Sink.Encrypted_in_transit, Sink.User_can_request_deletion, Sink.Sh_for_legal_reasons, Sink.Sh_initiated_by_user, Sink.Sh_only_with_consent, Sink.Only_transfer_anonymous_data, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Analytics, Sink.Collected_Developer_communications, Sink.Collected_Advertising_or_marketing, Sink.Collected_Security_and_compliance, Sink.Collected_Personalization, Sink.Collected_Account_management, Sink.Shared_App_functionality, Sink.Shared_Analytics, Sink.Shared_Developer_communications, Sink.Shared_Advertising_or_marketing, Sink.Shared_Security_and_compliance, Sink.Shared_Personalization, Sink.Shared_Account_management, Sink.Shared_with_service_providers}) boolean schemaMetadata(@Top boolean validSchema) {
+        return (@Label(sources = {}, sinks = {Sink.Ephemerally_processed, Sink.User_to_user_encrypted, Sink.Encrypted_in_transit, Sink.User_can_request_deletion, Sink.Sh_for_legal_reasons, Sink.Sh_initiated_by_user, Sink.Sh_only_with_consent, Sink.Only_transfer_anonymous_data, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Analytics, Sink.Collected_Developer_communications, Sink.Collected_Advertising_or_marketing, Sink.Collected_Security_and_compliance, Sink.Collected_Personalization, Sink.Collected_Account_management, Sink.Shared_App_functionality, Sink.Shared_Analytics, Sink.Shared_Developer_communications, Sink.Shared_Advertising_or_marketing, Sink.Shared_Security_and_compliance, Sink.Shared_Personalization, Sink.Shared_Account_management, Sink.Shared_with_service_providers}) boolean) validSchema;
     }
 
     // ========== INNER OBJECTS ========== //

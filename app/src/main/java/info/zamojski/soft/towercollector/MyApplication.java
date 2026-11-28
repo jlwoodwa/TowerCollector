@@ -123,9 +123,11 @@ public class MyApplication extends Application {
     private void initUnhandledExceptionHandler() {
         defaultHandler = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
-            // Declares the ACRA custom-crash-data channel (DB diagnostic string + granted
-            // permissions). accessId = {}: everything attached here is bottom-label data by
-            // owner ruling (permission lists and the DB base string are not private data).
+            // Declares the ACRA custom-crash-data channel for the method as a whole: the
+            // granted-permission list, which is not private data. accessId = {} on purpose: a
+            // method-level @DataTransmission labels EVERY parameter (thread, ex) with the
+            // channel's label. The one location-bearing payload, the database dump, is declared
+            // on its own local below.
             @DataTransmission(
                     accessId = {},
                     collectionAttribute = {TransmittedOffDevice.True, CollectedFor.AppFunctionality, CollectedFor.FraudPreventionAndSecurityAndCompliance, OptionalCollection.False, NotStoredInBackend.False, EncryptionInTransit.False, UserRequestDelete.False, UserToUserEncryption.False},
@@ -141,6 +143,19 @@ public class MyApplication extends Application {
                 if (isSdkVersionSupported() && !hasSystemDied(ex) && !isAndroid10TelephonyManagerLambdaBug(ex) && !hasFileSystemInBadStage(ex)) {
                     ErrorReporter reporter = ACRA.getErrorReporter();
                     if (isDatabaseCorrupted(ex)) {
+                        // On a database-corruption crash the whole measurements.db file (gzipped +
+                        // base64) is attached to the report as "DB". That file is the user's stored
+                        // location history (GPS fixes, cell IDs, signal readings), so this payload
+                        // carries every location access whose data is stored there. Declared by
+                        // hand: the file is read as raw bytes through FileInputStream, bypassing the
+                        // SQLite stubs, so the checker cannot derive this flow. Declared on the local
+                        // (as for the upload clients' Response) so that only the dump carries it.
+                        @DataTransmission(
+                                accessId = {CollectorService_registerApi_ApproxLoc, CollectorService_NetMonsterListener_ApproxLoc,
+                                           CollectorService_LocationListener_PreciseLoc, CollectorService_telephonyTriple,
+                                           MobileUtils_Api17Probe_ApproxLoc, MobileUtils_NetMonsterProbe_ApproxLoc},
+                                collectionAttribute = {TransmittedOffDevice.True, CollectedFor.AppFunctionality, CollectedFor.FraudPreventionAndSecurityAndCompliance, OptionalCollection.False, NotStoredInBackend.False, EncryptionInTransit.False, UserRequestDelete.False, UserToUserEncryption.False},
+                                sharingAttribute = {SharedWithThirdParty.True, SharedFor.Analytics, OnlySharedWithServiceProviders.True, OnlySharedForLegalPurposes.False, OnlyInitiatedByUser.False, OnlyAfterGettingUserConsent.False, OnlyTransferringAnonymousData.False})
                         String dbString = DatabaseOperations.getDatabaseBaseString(getApplication());
                         reporter.putCustomData("DB", dbString);
                         if (!MeasurementsDatabase.getInstance(getApplication()).hasValidSchema()) {

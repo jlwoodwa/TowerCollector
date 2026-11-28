@@ -141,7 +141,18 @@ public class CellLocationSignalConverter {
         return wcdmaEcioMethod;
     }
 
-    private static int castSignalInt(Object reflectiveResult) {
+    // Trusted boundary. Method.invoke()'s result is @Top (java/lang/reflect/Method.astub) because
+    // the callee is not statically known, so without --resolve-reflection the label is asserted
+    // here instead of derived. The reflected targets are the hidden SignalStrength getters
+    // (getWcdmaRscp/getWcdmaEcio/getLteDbm/getLteSignalStrength). The label is the one
+    // --resolve-reflection --shim derives for this method (commit 58bd115, which dropped the
+    // previous hand assertion once that run was validated). Required under the
+    // qualifier-parameterized SQLite stubs: unasserted, these @Top values are stored in the
+    // measurements database, which no longer discards the label of what is written into it.
+    // Same pattern as CollectorService#castNeighboringCellInfo.
+    @SuppressWarnings({"unchecked", "cast.unsafe", "return", "return.type.incompatible",
+                       "assignment", "assignment.type.incompatible"})
+    private static @Label(sources = {Source.Approximate_location, Source.Precise_location}, sinks = {Sink.Ephemerally_processed, Sink.User_to_user_encrypted, Sink.Encrypted_in_transit, Sink.User_can_request_deletion, Sink.Sh_for_legal_reasons, Sink.Sh_initiated_by_user, Sink.Sh_only_with_consent, Sink.Only_transfer_anonymous_data, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Analytics, Sink.Collected_Developer_communications, Sink.Collected_Advertising_or_marketing, Sink.Collected_Security_and_compliance, Sink.Collected_Personalization, Sink.Collected_Account_management, Sink.Shared_App_functionality, Sink.Shared_Analytics, Sink.Shared_Developer_communications, Sink.Shared_Advertising_or_marketing, Sink.Shared_Security_and_compliance, Sink.Shared_Personalization, Sink.Shared_Account_management, Sink.Shared_with_service_providers}) int castSignalInt(@Top Object reflectiveResult) {
         return (Integer) reflectiveResult;
     }
 

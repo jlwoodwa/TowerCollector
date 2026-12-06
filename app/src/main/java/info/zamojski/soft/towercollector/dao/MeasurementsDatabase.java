@@ -33,6 +33,23 @@ import info.zamojski.soft.towercollector.model.Measurement;
 import info.zamojski.soft.towercollector.model.Statistics;
 import info.zamojski.soft.towercollector.utils.DateUtils;
 import info.zamojski.soft.towercollector.utils.HashUtils;
+import me.tianshili.annotationlib.DataAccess;
+import me.tianshili.annotationlib.DataTransmission;
+import me.tianshili.annotationlib.DataType;
+import me.tianshili.annotationlib.collectionAttribute.EncryptionInTransit;
+import me.tianshili.annotationlib.collectionAttribute.NotStoredInBackend;
+import me.tianshili.annotationlib.collectionAttribute.OptionalCollection;
+import me.tianshili.annotationlib.collectionAttribute.TransmittedOffDevice;
+import me.tianshili.annotationlib.collectionAttribute.UserRequestDelete;
+import me.tianshili.annotationlib.collectionAttribute.UserToUserEncryption;
+import me.tianshili.annotationlib.sharingAttribute.SharedWithThirdParty;
+
+import static info.zamojski.soft.towercollector.PrivacyAccessIds.AnalyticalStats_Loc;
+import static info.zamojski.soft.towercollector.PrivacyAccessIds.MeasurementStats_loc;
+import static info.zamojski.soft.towercollector.PrivacyAccessIds.MeasurementsDatabase_Bounds_PreciseLoc;
+import static info.zamojski.soft.towercollector.PrivacyAccessIds.MeasurementsDatabase_LocationsCount_Loc;
+import static info.zamojski.soft.towercollector.PrivacyAccessIds.MeasurementsDatabase_MapArea_Loc;
+import static info.zamojski.soft.towercollector.PrivacyAccessIds.MeasurementsDatabase_Measurements_Loc;
 import timber.log.Timber;
 
 public class MeasurementsDatabase {
@@ -60,6 +77,13 @@ public class MeasurementsDatabase {
         helper = new MeasurementsOpenHelper(context);
     }
 
+    // Storage exit (database exit model): rows written to measurements.db leave the app's tracked
+    // memory here; no collection, no sharing.
+    @DataTransmission(
+            accessId = {},
+            collectionAttribute = {TransmittedOffDevice.False, OptionalCollection.False, NotStoredInBackend.False,
+                    EncryptionInTransit.False, UserRequestDelete.False, UserToUserEncryption.False},
+            sharingAttribute = {SharedWithThirdParty.False})
     public boolean insertMeasurement(Measurement measurement) {
         Timber.d("insertMeasurement(): Inserting %s measurement", measurement);
         boolean result = true;
@@ -250,6 +274,10 @@ public class MeasurementsDatabase {
         return lastMeasurement;
     }
 
+    // Database read: number of stored measurements (aggregate of the stored location history).
+    @DataAccess(
+            id = MeasurementsDatabase_LocationsCount_Loc,
+            dataType = {DataType.Location_PreciseLocation, DataType.Location_ApproximateLocation})
     public int getAllLocationsCount(boolean includePartiallyUploaded) {
         Timber.d("getAllLocationsCount(): Getting number of locations, including partially uploaded = %s", includePartiallyUploaded);
         int count = 0;
@@ -266,6 +294,10 @@ public class MeasurementsDatabase {
         return count;
     }
 
+    // Database read: counts and first-measurement times of the stored location history (GPS fixes and cells).
+    @DataAccess(
+            id = MeasurementStats_loc,
+            dataType = {DataType.Location_PreciseLocation, DataType.Location_ApproximateLocation})
     public Statistics getMeasurementsStatistics() {
         // Try to get from cache then read from DB (copy to local to avoid null if invalidated in the meantime)
         Statistics lastStatisticsCacheCopy = this.lastStatisticsCache;
@@ -336,6 +368,10 @@ public class MeasurementsDatabase {
         return stats;
     }
 
+    // Database read: cell/location counts and the measured-at span of the stored location history.
+    @DataAccess(
+            id = AnalyticalStats_Loc,
+            dataType = {DataType.Location_PreciseLocation, DataType.Location_ApproximateLocation})
     public AnalyticsStatistics getAnalyticsStatistics() {
         Timber.d("getAnalyticsStatistics(): Getting analytics stats");
         AnalyticsStatistics stats = new AnalyticsStatistics();
@@ -357,6 +393,10 @@ public class MeasurementsDatabase {
         return stats;
     }
 
+    // Database read: min/max latitude and longitude of the stored GPS fixes.
+    @DataAccess(
+            id = MeasurementsDatabase_Bounds_PreciseLoc,
+            dataType = {DataType.Location_PreciseLocation})
     public Boundaries getLocationBounds() {
         Timber.d("getLocationBounds(): Getting GPS bounds");
         Boundaries boundaries = null;
@@ -389,6 +429,11 @@ public class MeasurementsDatabase {
                 null, null, null, null, null, false);
     }
 
+    // Database read: full measurement rows -- GPS fix, accuracy/speed/bearing/altitude, times
+    // (Precise_location) and cell identities and signals (Approximate_location).
+    @DataAccess(
+            id = MeasurementsDatabase_Measurements_Loc,
+            dataType = {DataType.Location_PreciseLocation, DataType.Location_ApproximateLocation})
     private List<Measurement> getMeasurements(String selection, String[] selectionArgs, String groupBy, String having, String sortOrder, String limit, boolean includePartiallyUploaded) {
         Timber.d("getMeasurements(): Getting selected measurements");
         final String MEASUREMENT_ROW_ID = "measurement_" + MeasurementsTable.COLUMN_ROW_ID;
@@ -552,6 +597,10 @@ public class MeasurementsDatabase {
         return measurementList;
     }
 
+    // Database read: GPS fixes, times and cell identities inside the map area.
+    @DataAccess(
+            id = MeasurementsDatabase_MapArea_Loc,
+            dataType = {DataType.Location_PreciseLocation, DataType.Location_ApproximateLocation})
     public List<MapMeasurement> getMeasurementsInArea(Boundaries boundaries) {
         Timber.d("getMeasurementsInArea(): Getting measurements from area lat<%s, %s>, lon<%s, %s>", boundaries.getMinLat(), boundaries.getMaxLat(), boundaries.getMinLon(), boundaries.getMaxLon());
         final String MEASUREMENT_ROW_ID = "measurement_" + MeasurementsTable.COLUMN_ROW_ID;
@@ -623,6 +672,13 @@ public class MeasurementsDatabase {
         return measurementList;
     }
 
+    // Storage exit (database exit model): rows written to measurements.db leave the app's tracked
+    // memory here; no collection, no sharing.
+    @DataTransmission(
+            accessId = {},
+            collectionAttribute = {TransmittedOffDevice.False, OptionalCollection.False, NotStoredInBackend.False,
+                    EncryptionInTransit.False, UserRequestDelete.False, UserToUserEncryption.False},
+            sharingAttribute = {SharedWithThirdParty.False})
     public int deleteAllMeasurements() {
         Timber.d("deleteAllMeasurements(): Deleting all measurements");
         SQLiteDatabase db = helper.getWritableDatabase();
@@ -640,6 +696,13 @@ public class MeasurementsDatabase {
         return deletedCellSignals;
     }
 
+    // Storage exit (database exit model): rows written to measurements.db leave the app's tracked
+    // memory here; no collection, no sharing.
+    @DataTransmission(
+            accessId = {},
+            collectionAttribute = {TransmittedOffDevice.False, OptionalCollection.False, NotStoredInBackend.False,
+                    EncryptionInTransit.False, UserRequestDelete.False, UserToUserEncryption.False},
+            sharingAttribute = {SharedWithThirdParty.False})
     public int markAsUploaded(int[] measurementIds, Long uploadedToOcidAt, Long uploadedToMlsAt) {
         if (measurementIds == null || measurementIds.length == 0) {
             Timber.d("markAsUploaded(): Nothing to mark");
@@ -690,6 +753,13 @@ public class MeasurementsDatabase {
         return updated;
     }
 
+    // Storage exit (database exit model): rows written to measurements.db leave the app's tracked
+    // memory here; no collection, no sharing.
+    @DataTransmission(
+            accessId = {},
+            collectionAttribute = {TransmittedOffDevice.False, OptionalCollection.False, NotStoredInBackend.False,
+                    EncryptionInTransit.False, UserRequestDelete.False, UserToUserEncryption.False},
+            sharingAttribute = {SharedWithThirdParty.False})
     public int clearOlderUploadedPartiallyAndUploadedFully() {
         Timber.d("clearOlderUploadedPartiallyAndUploadedFully(): Executing in transaction");
         // in transaction
@@ -718,6 +788,13 @@ public class MeasurementsDatabase {
         return deletedCellSignals;
     }
 
+    // Storage exit (database exit model): rows written to measurements.db leave the app's tracked
+    // memory here; no collection, no sharing.
+    @DataTransmission(
+            accessId = {},
+            collectionAttribute = {TransmittedOffDevice.False, OptionalCollection.False, NotStoredInBackend.False,
+                    EncryptionInTransit.False, UserRequestDelete.False, UserToUserEncryption.False},
+            sharingAttribute = {SharedWithThirdParty.False})
     public int clearAllData() {
         Timber.d("clearAllData(): Clearing all data");
         SQLiteDatabase db = helper.getWritableDatabase();

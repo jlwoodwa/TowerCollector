@@ -42,7 +42,8 @@ import me.tianshili.annotationlib.sharingAttribute.SharedWithThirdParty;
 @DataTransmission(
         accessId = {CollectorService_registerApi_ApproxLoc, CollectorService_NetMonsterListener_ApproxLoc,
                 CollectorService_LocationListener_PreciseLoc, CollectorService_telephonyTriple,
-                MobileUtils_Api17Probe_ApproxLoc, MobileUtils_NetMonsterProbe_ApproxLoc},
+                MobileUtils_Api17Probe_ApproxLoc, MobileUtils_NetMonsterProbe_ApproxLoc,
+                AnalyticalStats_Loc, MeasurementStats_loc},
         collectionAttribute = {TransmittedOffDevice.True, CollectedFor.Analytics, CollectedFor.AppFunctionality,
                 OptionalCollection.False, NotStoredInBackend.False, EncryptionInTransit.False,
                 UserRequestDelete.False, UserToUserEncryption.False},

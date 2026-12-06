@@ -46,9 +46,7 @@ import me.tianshili.annotationlib.sharingAttribute.SharedWithThirdParty;
 
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.AnalyticalStats_Loc;
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.MeasurementStats_loc;
-import static info.zamojski.soft.towercollector.PrivacyAccessIds.MeasurementsDatabase_Bounds_PreciseLoc;
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.MeasurementsDatabase_LocationsCount_Loc;
-import static info.zamojski.soft.towercollector.PrivacyAccessIds.MeasurementsDatabase_MapArea_Loc;
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.MeasurementsDatabase_Measurements_Loc;
 import timber.log.Timber;
 
@@ -393,9 +391,10 @@ public class MeasurementsDatabase {
         return stats;
     }
 
-    // Database read: min/max latitude and longitude of the stored GPS fixes.
+    // Database read: min/max latitude and longitude of the stored GPS fixes (an aggregate of the
+    // same stored measurement rows as getMeasurements, hence the same access id).
     @DataAccess(
-            id = MeasurementsDatabase_Bounds_PreciseLoc,
+            id = MeasurementsDatabase_Measurements_Loc,
             dataType = {DataType.Location_PreciseLocation})
     public Boundaries getLocationBounds() {
         Timber.d("getLocationBounds(): Getting GPS bounds");
@@ -597,9 +596,10 @@ public class MeasurementsDatabase {
         return measurementList;
     }
 
-    // Database read: GPS fixes, times and cell identities inside the map area.
+    // Database read: GPS fixes, times and cell identities inside the map area (a column subset of
+    // the same stored measurement rows as getMeasurements, hence the same access id).
     @DataAccess(
-            id = MeasurementsDatabase_MapArea_Loc,
+            id = MeasurementsDatabase_Measurements_Loc,
             dataType = {DataType.Location_PreciseLocation, DataType.Location_ApproximateLocation})
     public List<MapMeasurement> getMeasurementsInArea(Boundaries boundaries) {
         Timber.d("getMeasurementsInArea(): Getting measurements from area lat<%s, %s>, lon<%s, %s>", boundaries.getMinLat(), boundaries.getMaxLat(), boundaries.getMinLon(), boundaries.getMaxLon());

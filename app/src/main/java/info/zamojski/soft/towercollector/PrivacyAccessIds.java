@@ -48,10 +48,6 @@ public class PrivacyAccessIds {
 
     public static final int MeasurementsDatabase_Measurements_Loc = 25;
 
-    public static final int MeasurementsDatabase_MapArea_Loc = 26;
-
-    public static final int MeasurementsDatabase_Bounds_PreciseLoc = 27;
-
     public static final int MeasurementsDatabase_LocationsCount_Loc = 28;
 
 }

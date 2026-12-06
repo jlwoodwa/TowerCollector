@@ -10,6 +10,9 @@ import static info.zamojski.soft.towercollector.PrivacyAccessIds.CollectorServic
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.CollectorService_telephonyTriple;
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.MobileUtils_Api17Probe_ApproxLoc;
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.MobileUtils_NetMonsterProbe_ApproxLoc;
+import static info.zamojski.soft.towercollector.PrivacyAccessIds.MeasurementStats_loc;
+import static info.zamojski.soft.towercollector.PrivacyAccessIds.MeasurementsDatabase_LocationsCount_Loc;
+import static info.zamojski.soft.towercollector.PrivacyAccessIds.MeasurementsDatabase_Measurements_Loc;
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.MyApplication_SilentException_CrashLogs;
 import static info.zamojski.soft.towercollector.PrivacyAccessIds.StartupIntent_AppInteract;
 
@@ -389,7 +392,9 @@ public class MyApplication extends Application {
             accessId = {StartupIntent_AppInteract, MyApplication_SilentException_CrashLogs,
                        CollectorService_registerApi_ApproxLoc, CollectorService_NetMonsterListener_ApproxLoc,
                        CollectorService_LocationListener_PreciseLoc, CollectorService_telephonyTriple,
-                       MobileUtils_Api17Probe_ApproxLoc, MobileUtils_NetMonsterProbe_ApproxLoc}, // implicit flow only
+                       MobileUtils_Api17Probe_ApproxLoc, MobileUtils_NetMonsterProbe_ApproxLoc,
+                       MeasurementsDatabase_Measurements_Loc,
+                       MeasurementsDatabase_LocationsCount_Loc, MeasurementStats_loc}, // implicit flow only
             collectionAttribute = {TransmittedOffDevice.True, CollectedFor.AppFunctionality, CollectedFor.FraudPreventionAndSecurityAndCompliance, OptionalCollection.False, NotStoredInBackend.False, EncryptionInTransit.False, UserRequestDelete.False, UserToUserEncryption.False},
             sharingAttribute = {SharedWithThirdParty.True, SharedFor.Analytics, OnlySharedWithServiceProviders.True, OnlySharedForLegalPurposes.False, OnlyInitiatedByUser.False, OnlyAfterGettingUserConsent.False, OnlyTransferringAnonymousData.False})
     public synchronized static void handleSilentException(

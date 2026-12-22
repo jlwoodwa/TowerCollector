@@ -116,6 +116,14 @@ public class Measurement extends MeasurementBase implements Serializable {
         return cells;
     }
 
+    public int getCellCount() {
+        return cells.size();
+    }
+
+    public Cell getCell(int index) {
+        return cells.get(index);
+    }
+
     public void addCell(Cell cell) {
         this.cells.add(cell);
     }

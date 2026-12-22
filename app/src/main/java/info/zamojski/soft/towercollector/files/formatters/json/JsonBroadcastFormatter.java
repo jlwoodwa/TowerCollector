@@ -63,7 +63,8 @@ public class JsonBroadcastFormatter extends JsonFormatterBase implements IJsonFo
             gps.put("altitude", formatGpsValue(m.getGpsAltitude()));
             root.put("gps", gps);
             JSONArray cells = new JSONArray();
-            for (Cell c : m.getCells()) {
+            for (int i = 0; i < m.getCellCount(); i++) {
+                Cell c = m.getCell(i);
                 JSONObject cell = new JSONObject();
                 cell.put("mcc", formatNullable(c.getMcc(), Cell.UNKNOWN_CID));
                 cell.put("mnc", c.getMnc());

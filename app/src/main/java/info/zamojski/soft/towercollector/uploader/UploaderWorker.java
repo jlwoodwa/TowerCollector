@@ -36,7 +36,6 @@ import info.zamojski.soft.towercollector.enums.UploadResult;
 import info.zamojski.soft.towercollector.events.PrintMainWindowEvent;
 import info.zamojski.soft.towercollector.files.formatters.csv.CsvUploadFormatter;
 import info.zamojski.soft.towercollector.files.formatters.csv.ICsvFormatter;
-import info.zamojski.soft.towercollector.files.formatters.json.IJsonFormatter;
 import info.zamojski.soft.towercollector.files.formatters.json.JsonMozillaUploadFormatter;
 import info.zamojski.soft.towercollector.files.generators.wrappers.interfaces.IProgressListener;
 import info.zamojski.soft.towercollector.io.network.IUploadClient;
@@ -495,7 +494,7 @@ public class UploaderWorker extends Worker implements IProgressListener {
         if (measurements.isEmpty())
             return UploadResult.NoData;
         StringBuilder memoryFile = new StringBuilder();
-        IJsonFormatter formatter = new JsonMozillaUploadFormatter();
+        JsonMozillaUploadFormatter formatter = new JsonMozillaUploadFormatter();
         // write measurements
         try {
             memoryFile.append(formatter.formatList(measurements));

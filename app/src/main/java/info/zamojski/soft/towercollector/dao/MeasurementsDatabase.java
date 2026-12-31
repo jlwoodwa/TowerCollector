@@ -214,10 +214,7 @@ public class MeasurementsDatabase {
                 Timber.d("insertMeasurement(): Insertion report: %s", resultString);
                 // report exception because it shouldn't occur (one time per app run)
                 if (!insertionFailureReported) {
-                    // The report string is built from insert outcomes (booleans) only, so the
-                    // constructed exception is bottom; pinned because the enclosing pc would
-                    // otherwise be absorbed into this local's inferred type.
-                    @Label(sources = {}, sinks = {Sink.Ephemerally_processed, Sink.User_to_user_encrypted, Sink.Encrypted_in_transit, Sink.User_can_request_deletion, Sink.Sh_for_legal_reasons, Sink.Sh_initiated_by_user, Sink.Sh_only_with_consent, Sink.Only_transfer_anonymous_data, Sink.Sh_with_service_providers, Sink.Collected_App_functionality, Sink.Collected_Analytics, Sink.Collected_Developer_communications, Sink.Collected_Advertising_or_marketing, Sink.Collected_Security_and_compliance, Sink.Collected_Personalization, Sink.Collected_Account_management, Sink.Shared_App_functionality, Sink.Shared_Analytics, Sink.Shared_Developer_communications, Sink.Shared_Advertising_or_marketing, Sink.Shared_Security_and_compliance, Sink.Shared_Personalization, Sink.Shared_Account_management, Sink.Shared_with_service_providers}) Throwable ex = new MeasurementInsertionFailedException("Measurements not inserted", resultString);
+                    Throwable ex = new MeasurementInsertionFailedException("Measurements not inserted", resultString);
                     MyApplication.handleSilentException(ex);
                     insertionFailureReported = true;
                 }

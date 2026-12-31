@@ -6,9 +6,11 @@ package info.zamojski.soft.towercollector.providers;
 
 import info.zamojski.soft.towercollector.enums.NetworkGroup;
 
+import org.checkerframework.checker.PNL.qual.PolyLabel;
+
 public class OpenCellIdCellUtils implements ICellUtils {
 
-    public String getSystemType(NetworkGroup networkType) {
+    public @PolyLabel String getSystemType(@PolyLabel NetworkGroup networkType) {
         switch (networkType) {
             case Cdma:
                 return "CDMA";

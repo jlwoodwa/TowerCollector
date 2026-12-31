@@ -6,6 +6,8 @@ package info.zamojski.soft.towercollector.providers;
 
 import info.zamojski.soft.towercollector.enums.NetworkGroup;
 
+import org.checkerframework.checker.PNL.qual.PolyLabel;
+
 public interface ICellUtils {
-    String getSystemType(NetworkGroup networkType);
+    @PolyLabel String getSystemType(@PolyLabel NetworkGroup networkType);
 }
